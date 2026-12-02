@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VİTRİNX | İlan & Pazar Alanı</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface-2: #181e2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 11, 16, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .hamburger-btn:active { transform: scale(0.95); }
+    .hamburger-btn:hover { border-color: var(--primary); }
+
+    .hamburger-btn span {
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Yan Menü (Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 55;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-100%);
+      transition: transform 0.24s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .drawer-user-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .drawer-user-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .drawer-user-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .drawer-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.16s ease;
+    }
+
+    .drawer-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .drawer-item.active {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(99, 102, 241, 0.35);
+      color: #fff;
+    }
+
+    .drawer-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 32px 0 24px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(25px, 5vw, 38px);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 10px;
+      background: linear-gradient(to right, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 20px;
+      font-size: 14px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-count {
+      background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: #a5b4fc;
+    }
+
+    .tag-paid {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .tag-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .seller {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Forms & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .panel .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .quota-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quota-banner.paid-alert {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .notice {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 8px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 80;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- YAN MENÜ ARKA PLAN VE DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div>
+      <div class="drawer-header">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <span>VİTRİNX</span>
+        </div>
+        <button class="btn btn-ghost" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="drawer-user-card" id="drawerUserCard"></div>
+
+      <div class="drawer-menu">
+        <button class="drawer-item active" data-view="vitrin" onclick="navigateFromDrawer('vitrin')">
+          <span>🔥 Yayındaki İlanlar</span>
+          <span class="badge-count" id="menuLiveCount">0</span>
+        </button>
+        <button class="drawer-item" data-view="ekle" onclick="navigateFromDrawer('ekle')">
+          <span>➕ İlan Ekle</span>
+        </button>
+        <button class="drawer-item" data-view="ilanlarim" onclick="navigateFromDrawer('ilanlarim')">
+          <span>📁 İlanlarım</span>
+        </button>
+        <button class="drawer-item" data-view="profil" onclick="navigateFromDrawer('profil')">
+          <span>👤 Profil & Ayarlar</span>
+        </button>
+        <button class="drawer-item hidden" id="drawerAdminItem" data-view="admin" onclick="navigateFromDrawer('admin')">
+          <span>🛡️ Yönetici Onay Paneli</span>
+          <span class="badge-count" id="menuPendingCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </aside>
+
+  <!-- ÜST BAR -->
+  <nav>
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <button class="hamburger-btn" onclick="openDrawer()" aria-label="Menüyü Aç">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="brand" onclick="switchView('vitrin')">
+          <div class="brand-icon">⚡</div>
+          <span>VİTRİNX</span>
+        </div>
+      </div>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">✨ İlk 3 İlan Ücretsiz • 3+ İlan Başı 50 ₺ • Yönetici Onaylı Vitrin</div>
+      <h1>İlanını Yayınla, Alıcıyla Doğrudan İletişime Geç</h1>
+      <p>Ücretsiz hesap oluştur, ilk 3 ilanını bedava yayınla. Ödeme veya komisyon kesintisi yok; alıcı ve satıcı doğrudan Instagram veya WhatsApp üzerinden anlaşır.</p>
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-num" id="statLive">0</div>
+          <div class="stat-label">Yayındaki İlan</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">3 İlan</div>
+          <div class="stat-label">Ücretsiz Hak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">50 ₺</div>
+          <div class="stat-label">3 Üzeri İlan Başı</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VİTRİN GÖRÜNÜMÜ -->
+    <section id="view-vitrin">
+      <div class="section-title">
+        <span>🔥 Yayındaki İlanlar</span>
+        <button class="btn btn-primary" onclick="switchView('ekle')">+ İlan Ekle</button>
+      </div>
+      <div class="grid" id="liveListingsGrid"></div>
+    </section>
+
+    <!-- İLAN EKLEME GÖRÜNÜMÜ -->
+    <section id="view-ekle" class="hidden">
+      <div class="panel">
+        <h2>Yeni İlan Oluştur</h2>
+        <p class="sub">Tüm ilanlar yayına alınmadan önce yönetici onayından geçer.</p>
+
+        <div id="authRequiredBox" class="notice hidden">
+          İlan verebilmek için önce ücretsiz üye olmalı veya giriş yapmalısın.
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="openAuthModal('register')">Ücretsiz Hesap Aç</button>
+            <button class="btn btn-ghost" onclick="openAuthModal('login')">Giriş Yap</button>
+          </div>
+        </div>
+
+        <form id="listingForm" onsubmit="handleCreateListing(event)">
+          <div id="quotaInfo" class="quota-banner"></div>
+
+          <div class="field">
+            <label>İlan Başlığı</label>
+            <input type="text" id="titleInput" required placeholder="Örn: Özel Tasarım Oyun Logosu / İkinci El Ekipman" />
+          </div>
+
+          <div class="field">
+            <label>Kategori</label>
+            <select id="categoryInput">
+              <option value="Dijital Ürün / Hizmet">Dijital Ürün / Hizmet</option>
+              <option value="Oyun / Ekipman">Oyun / Ekipman</option>
+              <option value="Tasarım / Yazılım">Tasarım / Yazılım</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Fiyat (₺)</label>
+            <input type="number" id="priceInput" required min="1" placeholder="Örn: 350" />
+          </div>
+
+          <div class="field">
+            <label>İletişim (Instagram kullanıcı adı veya WhatsApp numarası)</label>
+            <input type="text" id="contactInput" required placeholder="Örn: @kullaniciadi veya 905551112233" />
+          </div>
+
+          <div class="field">
+            <label>Açıklama</label>
+            <textarea id="descInput" rows="3" required placeholder="Ürünün veya hizmetin detaylarını kısaca yaz..."></textarea>
+          </div>
+
+          <div id="paidExtraField" class="field hidden">
+            <label>3 İlan Sınırı Aşıldı (İlan Başı 50 ₺) — Ödeme / Dekont Notu</label>
+            <input type="text" id="paymentNoteInput" placeholder="Ödeme yapan ad soyad veya açıklama (Yönetici kontrol eder)" />
+          </div>
+
+          <div class="notice">
+            ⚖️ <strong>Sorumluluk Notu:</strong> VİTRİNX yalnızca ilan vitrini sağlar. Alıcı ve satıcı arasındaki ödeme ve teslimat süreçleri tarafların kendi sorumluluğundadır.
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
+            Onaya Gönder
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- KULLANICI İLANLARI -->
+    <section id="view-ilanlarim" class="hidden">
+      <div class="section-title">
+        <span>📁 İlanlarım</span>
+        <button class="btn btn-primary" onclick="switchView('ekle')">+ Yeni İlan</button>
+      </div>
+      <div class="grid" id="myListingsGrid"></div>
+    </section>
+
+    <!-- PROFİL & AYARLAR -->
+    <section id="view-profil" class="hidden">
+      <div id="profileGuestBox" class="panel hidden" style="text-align:center;">
+        <h2>Profil Bilgileri</h2>
+        <p class="sub">Kullanıcı adını veya şifreni düzenlemek için giriş yapmalısın.</p>
+        <div style="display:flex; justify-content:center; gap:8px;">
+          <button class="btn btn-primary" onclick="openAuthModal('register')">Ücretsiz Üye Ol</button>
+          <button class="btn btn-ghost" onclick="openAuthModal('login')">Giriş Yap</button>
+        </div>
+      </div>
+
+      <div id="profileMemberBox" class="hidden">
+        <div class="panel">
+          <h2>👤 Profil Bilgileri</h2>
+          <p class="sub" id="profileStatsSub"></p>
+
+          <form onsubmit="handleChangeUsername(event)">
+            <div class="field">
+              <label>Kullanıcı Adı Değiştir (Benzersiz olmalıdır)</label>
+              <input type="text" id="newUsernameInput" required minlength="3" maxlength="20" placeholder="Yeni kullanıcı adın" />
+            </div>
+            <button type="submit" class="btn btn-primary">Kullanıcı Adını Güncelle</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>🔒 Şifre Değiştir</h2>
+          <p class="sub">Hesabının güvenliği için şifreni buradan güncelleyebilirsin.</p>
+
+          <form onsubmit="handleChangePassword(event)">
+            <div class="field">
+              <label>Mevcut Şifre</label>
+              <input type="password" id="currentPassInput" required placeholder="Mevcut şifren" />
+            </div>
+            <div class="field">
+              <label>Yeni Şifre (En az 4 karakter)</label>
+              <input type="password" id="newPassInput" required minlength="4" placeholder="Yeni şifren" />
+            </div>
+            <button type="submit" class="btn btn-ghost">Şifreyi Güncelle</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- YÖNETİCİ PANELİ -->
+    <section id="view-admin" class="hidden">
+      <div class="notice">
+        🛡️ <strong>Tek Yönetici Paneli:</strong> Bekleyen ilanları ve 50 ₺ ek ilan ödemelerini buradan onaylayabilir veya reddedebilirsin.
+      </div>
+      <h3 style="margin: 14px 0 12px; font-size:16px;">⏳ Onay Bekleyen İlanlar</h3>
+      <div class="grid" id="pendingListingsGrid"></div>
+
+      <h3 style="margin: 24px 0 12px; font-size:16px;">✅ Yayındaki Tüm İlanlar (Yönetim)</h3>
+      <div class="grid" id="adminLiveGrid"></div>
+    </section>
+
+    <footer>
+      VİTRİNX İlan Platformu • İlk 3 ilan ücretsiz, 3 üzeri her ilan 50 ₺ • Tüm ilanlar yönetici onaylıdır.
+    </footer>
+  </main>
+
+  <!-- GİRİŞ / KAYIT / YÖNETİCİ MODALI -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Giriş Yap</h3>
+        <button class="btn btn-ghost" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <!-- Üye Kayıt / Giriş -->
+      <form id="userAuthForm" onsubmit="handleUserAuth(event)">
+        <div class="field">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="authUsername" required minlength="3" maxlength="20" placeholder="Kullanıcı adın" />
+        </div>
+        <div class="field">
+          <label>Şifre</label>
+          <input type="password" id="authPassword" required minlength="4" placeholder="Şifren" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;" id="authSubmitBtn">
+          Devam Et
+        </button>
+        <p style="margin-top:12px; font-size:12px; color:var(--muted); text-align:center;">
+          <a href="#" style="color:#a5b4fc;" onclick="toggleAuthMode(event)" id="authToggleLink">Hesabın yok mu? Ücretsiz Kayıt Ol</a>
+        </p>
+      </form>
+
+      <!-- Tek Yönetici Girişi -->
+      <form id="adminLoginForm" class="hidden" onsubmit="handleAdminLogin(event)">
+        <div class="notice">
+          Bu alan yalnızca site yöneticisine özeldir. Yetkili yönetici şifrenizi girin.
+        </div>
+        <div class="field">
+          <label>Yönetici Şifresi</label>
+          <input type="password" id="adminPinInput" required placeholder="Yönetici şifresini gir" />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center;">
+          Yönetici Olarak Gir
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FREE_LIMIT = 3;
+    const EXTRA_PRICE = 50;
+    const RESERVED_NAMES = ["admin", "yonetici", "yönetici", "vitrinx", "moderator", "destek"];
+
+    // Varsayılan yönetici şifresi SHA-256 özeti (ekranda açık metin olarak görünmez)
+    const DEFAULT_ADMIN_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    const defaultListings = [
+      {
+        id: 101,
+        owner: "demo_tasarim",
+        title: "Özel Mobil Web Vitrin Tasarımı",
+        category: "Tasarım / Yazılım",
+        price: 500,
+        contact: "@vitrinx_demo",
+        desc: "İşletmeniz için telefon uyumlu fiyat listesi, konum ve WhatsApp randevu sayfası.",
+        status: "approved",
+        isPaidExtra: false,
+        paymentNote: "",
+        createdAt: "Bugün"
+      },
+      {
+        id: 102,
+        owner: "kreatif_edit",
+        title: "Reels & Shorts Video Kurgu Paketi",
+        category: "Dijital Ürün / Hizmet",
+        price: 300,
+        contact: "905550000000",
+        desc: "5 adet kısa video için dinamik altyazı, ses efekti ve ritimli kurgu hizmeti.",
+        status: "approved",
+        isPaidExtra: false,
+        paymentNote: "",
+        createdAt: "Bugün"
+      }
+    ];
+
+    let state = {
+      users: JSON.parse(localStorage.getItem("vx_users") || "[]"),
+      listings: JSON.parse(localStorage.getItem("vx_listings") || "null") || defaultListings,
+      currentUser: JSON.parse(localStorage.getItem("vx_current_user") || "null"),
+      isAdmin: localStorage.getItem("vx_is_admin") === "true",
+      adminHash: DEFAULT_ADMIN_HASH,
+      authMode: "login",
+      currentView: "vitrin"
+    };
+
+    function saveState() {
+      localStorage.setItem("vx_users", JSON.stringify(state.users));
+      localStorage.setItem("vx_listings", JSON.stringify(state.listings));
+      localStorage.setItem("vx_current_user", JSON.stringify(state.currentUser));
+      localStorage.setItem("vx_is_admin", state.isAdmin ? "true" : "false");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+    }
+
+    function openDrawer() {
+      document.getElementById("sideDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function navigateFromDrawer(viewName) {
+      closeDrawer();
+      switchView(viewName);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeUsername(raw) {
+      return raw.trim().toLowerCase().replace(/[^a-z0-9_çğıöşü]/g, "");
+    }
+
+    function isUsernameTaken(candidate, excludeCurrentUsername = null) {
+      if (RESERVED_NAMES.includes(candidate)) return true;
+      const inUsers = state.users.some(
+        u => u.username === candidate && u.username !== excludeCurrentUsername
+      );
+      const inListings = state.listings.some(
+        l => l.owner === candidate && l.owner !== excludeCurrentUsername
+      );
+      return inUsers || inListings;
+    }
+
+    function renderNavigationUI() {
+      const nav = document.getElementById("navActions");
+      const drawerUserCard = document.getElementById("drawerUserCard");
+      const drawerFooter = document.getElementById("drawerFooter");
+      const drawerAdminItem = document.getElementById("drawerAdminItem");
+
+      if (state.isAdmin) {
+        drawerAdminItem.classList.remove("hidden");
+      } else {
+        drawerAdminItem.classList.add("hidden");
+      }
+
+      if (state.isAdmin) {
+        nav.innerHTML = `
+          <span class="tag tag-paid">🛡️ Yönetici</span>
+          <button class="btn btn-ghost" onclick="logoutAll()">Çıkış</button>
+        `;
+        drawerUserCard.innerHTML = `
+          <div class="drawer-user-name">🛡️ Tek Yönetici Hesabı</div>
+          <div class="drawer-user-sub">İlan onay ve yönetim yetkisi aktif</div>
+        `;
+        drawerFooter.innerHTML = `
+          <button class="btn btn-danger" style="width:100%; justify-content:center;" onclick="closeDrawer(); logoutAll();">Yönetici Çıkışı</button>
+        `;
+      } else if (state.currentUser) {
+        const used = getUserListingCount(state.currentUser.username);
+        const left = Math.max(0, FREE_LIMIT - used);
+        nav.innerHTML = `
+          <button class="btn btn-ghost" onclick="switchView('profil')">👤 @${escapeHtml(state.currentUser.username)}</button>
+          <button class="btn btn-primary" onclick="switchView('ekle')">+ İlan</button>
+        `;
+        drawerUserCard.innerHTML = `
+          <div class="drawer-user-name">@${escapeHtml(state.currentUser.username)}</div>
+          <div class="drawer-user-sub">Ücretsiz kalan ilan hakkı: ${left} / ${FREE_LIMIT}</div>
+        `;
+        drawerFooter.innerHTML = `
+          <button class="btn btn-danger" style="width:100%; justify-content:center;" onclick="closeDrawer(); logoutAll();">Çıkış Yap</button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <button class="btn btn-ghost" onclick="openAuthModal('login')">Giriş</button>
+          <button class="btn btn-primary" onclick="openAuthModal('register')">Üye Ol</button>
+        `;
+        drawerUserCard.innerHTML = `
+          <div class="drawer-user-name">Misafir Kullanıcı</div>
+          <div class="drawer-user-sub">İlan vermek için ücretsiz hesap aç</div>
+        `;
+        drawerFooter.innerHTML = `
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="closeDrawer(); openAuthModal('register');">Ücretsiz Üye Ol</button>
+          <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="closeDrawer(); openAuthModal('login');">Giriş Yap</button>
+          <button class="btn btn-accent" style="width:100%; justify-content:center;" onclick="closeDrawer(); openAuthModal('admin');">Yönetici Girişi</button>
+        `;
+      }
+    }
+
+    function formatContactLink(contact) {
+      const clean = contact.trim();
+      if (clean.startsWith("@")) {
+        return { url: "https://instagram.com/" + clean.slice(1), label: "Instagram'dan Yaz" };
+      }
+      const digits = clean.replace(/\D/g, "");
+      if (digits.length >= 10) {
+        return { url: "https://wa.me/" + digits, label: "WhatsApp'tan Yaz" };
+      }
+      return { url: "https://instagram.com/" + clean, label: "İletişime Geç" };
+    }
+
+    function getUserListingCount(username) {
+      return state.listings.filter(l => l.owner === username && l.status !== "rejected").length;
+    }
+
+    function updateQuotaBanner() {
+      const form = document.getElementById("listingForm");
+      const authBox = document.getElementById("authRequiredBox");
+      const quotaInfo = document.getElementById("quotaInfo");
+      const paidExtraField = document.getElementById("paidExtraField");
+
+      if (!state.currentUser) {
+        form.classList.add("hidden");
+        authBox.classList.remove("hidden");
+        return;
+      }
+
+      form.classList.remove("hidden");
+      authBox.classList.add("hidden");
+
+      const used = getUserListingCount(state.currentUser.username);
+      if (used < FREE_LIMIT) {
+        const left = FREE_LIMIT - used;
+        quotaInfo.classList.remove("paid-alert");
+        quotaInfo.innerHTML = `
+          <span>🎁 Ücretsiz İlan Hakkın: <strong>${left} / ${FREE_LIMIT} kalan</strong></span>
+          <span class="tag">Ücretsiz</span>
+        `;
+        paidExtraField.classList.add("hidden");
+      } else {
+        quotaInfo.classList.add("paid-alert");
+        quotaInfo.innerHTML = `
+          <span>⚠️ 3 ücretsiz ilan hakkını doldurdun. Bu ilan için ücret: <strong>${EXTRA_PRICE} ₺</strong></span>
+          <span class="tag tag-paid">50 ₺ Ek İlan</span>
+        `;
+        paidExtraField.classList.remove("hidden");
+      }
+    }
+
+    function updateProfileSection() {
+      const guestBox = document.getElementById("profileGuestBox");
+      const memberBox = document.getElementById("profileMemberBox");
+
+      if (!state.currentUser) {
+        guestBox.classList.remove("hidden");
+        memberBox.classList.add("hidden");
+        return;
+      }
+
+      guestBox.classList.add("hidden");
+      memberBox.classList.remove("hidden");
+
+      const used = getUserListingCount(state.currentUser.username);
+      document.getElementById("profileStatsSub").textContent =
+        `Mevcut kullanıcı adın: @${state.currentUser.username} • Toplam ilan sayın: ${used}`;
+      document.getElementById("newUsernameInput").value = state.currentUser.username;
+    }
+
+    function renderAll() {
+      renderNavigationUI();
+      updateQuotaBanner();
+      updateProfileSection();
+
+      const approved = state.listings.filter(l => l.status === "approved");
+      const pending = state.listings.filter(l => l.status === "pending");
+
+      document.getElementById("statLive").textContent = approved.length;
+      document.getElementById("menuLiveCount").textContent = approved.length;
+      document.getElementById("menuPendingCount").textContent = pending.length;
+
+      // Yayındaki İlanlar
+      const liveGrid = document.getElementById("liveListingsGrid");
+      if (approved.length === 0) {
+        liveGrid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Henüz yayında ilan yok. İlk ilanı sen ekleyebilirsin!</div>`;
+      } else {
+        liveGrid.innerHTML = approved.map(item => {
+          const link = formatContactLink(item.contact);
+          return `
+            <div class="card">
+              <div>
+                <div class="card-top">
+                  <span class="tag">${escapeHtml(item.category)}</span>
+                  ${item.isPaidExtra ? '<span class="tag tag-paid">⭐ Ek İlan</span>' : ''}
+                </div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <div class="seller">Satıcı: @${escapeHtml(item.owner)} • ${escapeHtml(item.createdAt)}</div>
+                <p>${escapeHtml(item.desc)}</p>
+              </div>
+              <div class="price-row">
+                <span class="price">${escapeHtml(item.price)} ₺</span>
+                <a class="btn btn-primary" href="${link.url}" target="_blank">${link.label}</a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Kullanıcının İlanları
+      const myGrid = document.getElementById("myListingsGrid");
+      if (!state.currentUser) {
+        myGrid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">İlanlarını görmek için giriş yapmalısın.</div>`;
+      } else {
+        const mine = state.listings.filter(l => l.owner === state.currentUser.username);
+        if (mine.length === 0) {
+          myGrid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Henüz hiç ilan oluşturmadın.</div>`;
+        } else {
+          myGrid.innerHTML = mine.map(item => {
+            const statusText = item.status === "approved" ? "✅ Yayında" : item.status === "pending" ? "⏳ Onay Bekliyor" : "❌ Reddedildi";
+            return `
+              <div class="card">
+                <div>
+                  <div class="card-top">
+                    <span class="tag">${escapeHtml(item.category)}</span>
+                    <span class="tag tag-pending">${statusText}</span>
+                  </div>
+                  <h3>${escapeHtml(item.title)}</h3>
+                  <p>${escapeHtml(item.desc)}</p>
+                </div>
+                <div class="price-row">
+                  <span class="price">${escapeHtml(item.price)} ₺</span>
+                  <span style="font-size:12px; color:var(--muted);">${item.isPaidExtra ? '50 ₺ Ek İlan' : 'Ücretsiz Hak'}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // Yönetici Bekleyen İlanlar
+      const pendingGrid = document.getElementById("pendingListingsGrid");
+      if (pending.length === 0) {
+        pendingGrid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Şu an onay bekleyen yeni ilan yok.</div>`;
+      } else {
+        pendingGrid.innerHTML = pending.map(item => `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="tag">${escapeHtml(item.category)}</span>
+                ${item.isPaidExtra ? '<span class="tag tag-paid">💰 50 ₺ Ücretli İlan</span>' : '<span class="tag">Ücretsiz Hak</span>'}
+              </div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <div class="seller">Kullanıcı: <strong>@${escapeHtml(item.owner)}</strong> • İletişim: ${escapeHtml(item.contact)}</div>
+              <p>${escapeHtml(item.desc)}</p>
+              ${item.isPaidExtra ? `<div class="notice"><strong>Ödeme Notu:</strong> ${escapeHtml(item.paymentNote || "Not girilmedi")}</div>` : ""}
+            </div>
+            <div class="price-row" style="gap:8px;">
+              <span class="price">${escapeHtml(item.price)} ₺</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-success" onclick="adminDecision(${item.id}, 'approved')">Onayla</button>
+                <button class="btn btn-danger" onclick="adminDecision(${item.id}, 'rejected')">Reddet</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Yönetici Yayındaki İlanlar
+      const adminLiveGrid = document.getElementById("adminLiveGrid");
+      adminLiveGrid.innerHTML = approved.map(item => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag">${escapeHtml(item.category)}</span>
+              <span class="seller">@${escapeHtml(item.owner)}</span>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="price-row">
+            <span class="price">${escapeHtml(item.price)} ₺</span>
+            <button class="btn btn-danger" onclick="deleteListing(${item.id})">Yayından Kaldır</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ["vitrin", "ekle", "ilanlarim", "profil", "admin"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".drawer-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      renderAll();
+    }
+
+    function openAuthModal(mode) {
+      const modal = document.getElementById("authModal");
+      const userForm = document.getElementById("userAuthForm");
+      const adminForm = document.getElementById("adminLoginForm");
+      const title = document.getElementById("modalTitle");
+
+      modal.classList.add("open");
+
+      if (mode === "admin") {
+        userForm.classList.add("hidden");
+        adminForm.classList.remove("hidden");
+        title.textContent = "🛡️ Tek Yönetici Girişi";
+        return;
+      }
+
+      adminForm.classList.add("hidden");
+      userForm.classList.remove("hidden");
+      state.authMode = mode;
+
+      if (mode === "register") {
+        title.textContent = "Ücretsiz Hesap Oluştur";
+        document.getElementById("authSubmitBtn").textContent = "Kayıt Ol ve Giriş Yap";
+        document.getElementById("authToggleLink").textContent = "Zaten hesabın var mı? Giriş Yap";
+      } else {
+        title.textContent = "Giriş Yap";
+        document.getElementById("authSubmitBtn").textContent = "Giriş Yap";
+        document.getElementById("authToggleLink").textContent = "Hesabın yok mu? Ücretsiz Kayıt Ol";
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      openAuthModal(state.authMode === "login" ? "register" : "login");
+    }
+
+    function handleUserAuth(e) {
+      e.preventDefault();
+      const username = normalizeUsername(document.getElementById("authUsername").value);
+      const password = document.getElementById("authPassword").value.trim();
+
+      if (username.length < 3) {
+        showToast("Kullanıcı adı en az 3 harf/rakam olmalıdır.");
+        return;
+      }
+
+      if (state.authMode === "register") {
+        if (isUsernameTaken(username)) {
+          showToast("Bu kullanıcı adı zaten alınmış veya kullanılamaz.");
+          return;
+        }
+        const newUser = { username, password };
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        state.isAdmin = false;
+        saveState();
+        closeAuthModal();
+        showToast("Hesabın oluşturuldu! İlk 3 ilanın ücretsiz.");
+        renderAll();
+      } else {
+        const found = state.users.find(u => u.username === username && u.password === password);
+        if (!found) {
+          showToast("Kullanıcı adı veya şifre hatalı.");
+          return;
+        }
+        state.currentUser = found;
+        state.isAdmin = false;
+        saveState();
+        closeAuthModal();
+        showToast("Tekrar hoş geldin, @" + found.username);
+        renderAll();
+      }
+    }
+
+    function handleChangeUsername(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const oldName = state.currentUser.username;
+      const nextName = normalizeUsername(document.getElementById("newUsernameInput").value);
+
+      if (nextName.length < 3) {
+        showToast("Yeni kullanıcı adı en az 3 karakter olmalıdır.");
+        return;
+      }
+
+      if (nextName === oldName) {
+        showToast("Zaten bu kullanıcı adını kullanıyorsun.");
+        return;
+      }
+
+      if (isUsernameTaken(nextName, oldName)) {
+        showToast("Bu kullanıcı adı başka bir üye tarafından kullanılıyor!");
+        return;
+      }
+
+      const userObj = state.users.find(u => u.username === oldName);
+      if (userObj) userObj.username = nextName;
+      state.currentUser.username = nextName;
+
+      state.listings.forEach(item => {
+        if (item.owner === oldName) {
+          item.owner = nextName;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast("Kullanıcı adın @" + nextName + " olarak güncellendi!");
+    }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const currentPass = document.getElementById("currentPassInput").value.trim();
+      const newPass = document.getElementById("newPassInput").value.trim();
+
+      if (currentPass !== state.currentUser.password) {
+        showToast("Mevcut şifren yanlış!");
+        return;
+      }
+
+      if (newPass.length < 4) {
+        showToast("Yeni şifre en az 4 karakter olmalıdır.");
+        return;
+      }
+
+      const userObj = state.users.find(u => u.username === state.currentUser.username);
+      if (userObj) userObj.password = newPass;
+      state.currentUser.password = newPass;
+
+      saveState();
+      e.target.reset();
+      showToast("Şifren başarıyla değiştirildi!");
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const enteredHash = await sha256Hex(pin);
+
+      if (enteredHash !== state.adminHash) {
+        showToast("Yönetici şifresi yanlış!");
+        return;
+      }
+
+      state.isAdmin = true;
+      state.currentUser = null;
+      document.getElementById("adminPinInput").value = "";
+      saveState();
+      closeAuthModal();
+      switchView("admin");
+      showToast("Yönetici paneli açıldı.");
+    }
+
+    function logoutAll() {
+      state.currentUser = null;
+      state.isAdmin = false;
+      saveState();
+      switchView("vitrin");
+      showToast("Çıkış yapıldı.");
+    }
+
+    function handleCreateListing(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const used = getUserListingCount(state.currentUser.username);
+      const isPaidExtra = used >= FREE_LIMIT;
+      const paymentNote = document.getElementById("paymentNoteInput").value.trim();
+
+      if (isPaidExtra && !paymentNote) {
+        showToast("3 ilan sınırını aştığın için 50 ₺ ödeme/dekont bilgisini yazmalısın.");
+        return;
+      }
+
+      const newListing = {
+        id: Date.now(),
+        owner: state.currentUser.username,
+        title: document.getElementById("titleInput").value.trim(),
+        category: document.getElementById("categoryInput").value,
+        price: document.getElementById("priceInput").value.trim(),
+        contact: document.getElementById("contactInput").value.trim(),
+        desc: document.getElementById("descInput").value.trim(),
+        status: "pending",
+        isPaidExtra,
+        paymentNote,
+        createdAt: "Yeni"
+      };
+
+      state.listings.unshift(newListing);
+      saveState();
+      e.target.reset();
+      switchView("ilanlarim");
+      showToast("İlanın yönetici onayına gönderildi!");
+    }
+
+    function adminDecision(id, decision) {
+      if (!state.isAdmin) return;
+      const item = state.listings.find(l => l.id === id);
+      if (!item) return;
+      item.status = decision;
+      saveState();
+      renderAll();
+      showToast(decision === "approved" ? "İlan onaylandı ve yayına alındı!" : "İlan reddedildi.");
+    }
+
+    function deleteListing(id) {
+      if (!state.isAdmin) return;
+      state.listings = state.listings.filter(l => l.id !== id);
+      saveState();
+      renderAll();
+      showToast("İlan yayından kaldırıldı.");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
